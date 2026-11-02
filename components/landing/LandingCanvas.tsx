@@ -9,39 +9,49 @@ import { Scene } from "./Scene";
 import { OBJECTS } from "./objects";
 import { createWorld, WorldContext, type World } from "./world";
 
-// Loading screen: a slowly turning five-point star above the percentage, in the middle
-// of the page. Fades away once every model has loaded.
-function LoadingLabel() {
+// Loading screen: a small, quiet block in the middle of the page: who she is,
+// the tagline, and a thin bar that fills up with the percentage next to it.
+// It covers the page while the 3D models load (and stays at least a moment so
+// it can be read), then fades away to reveal the landing page.
+// Change the words in LOADING.
+const LOADING = {
+  title: "(web)designer",
+  tagline: "Creating the things I wish existed.",
+  minTime: 1800, // ms it stays up at least, even when everything loads instantly
+};
+
+function LoadingScreen() {
   const { progress, active } = useProgress();
-  const done = !active && progress === 100;
-  const reducedMotion =
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [minDone, setMinDone] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setMinDone(true), LOADING.minTime);
+    return () => clearTimeout(t);
+  }, []);
+  const done = minDone && !active && progress === 100;
+  const pct = Math.round(progress);
 
   return (
     <div
       aria-live="polite"
-      className={`pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 transition-opacity duration-500 ${
-        done ? "opacity-0" : "opacity-100"
+      className={`absolute inset-0 z-[15] flex items-center justify-center bg-lime px-6 transition-opacity duration-700 ${
+        done ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true">
-        {/* Five-point star */}
-        <polygon points="50.0,4.0 61.2,36.6 95.7,37.2 68.1,57.9 78.2,90.8 50.0,71.0 21.8,90.8 31.9,57.9 4.3,37.2 38.8,36.6" fill="currentColor" strokeLinejoin="round">
-          {!reducedMotion && (
-            <animateTransform
-              attributeName="transform"
-              type="rotate"
-              from="0 50 52"
-              to="360 50 52"
-              dur="4s"
-              repeatCount="indefinite"
+      <div className="flex w-[min(78vw,300px)] flex-col items-center text-center">
+        <p className="text-[30px] leading-none tracking-[-0.04em] md:text-[38px]">{LOADING.title}</p>
+        <p className="mt-2 text-[12px] md:text-[13px]">{LOADING.tagline}</p>
+
+        {/* Thin bar that fills up, with the percentage next to it. */}
+        <div className="mt-7 flex w-full items-center gap-3">
+          <div className="h-[1.5px] flex-1 bg-black/15">
+            <div
+              className="h-full bg-black transition-[width] duration-300 ease-out"
+              style={{ width: `${pct}%` }}
             />
-          )}
-        </polygon>
-      </svg>
-      <p className="text-2xl tracking-[-0.01em] tabular-nums">
-        loading {Math.round(progress)}%
-      </p>
+          </div>
+          <span className="w-[3.2ch] text-right text-[12px] tabular-nums md:text-[13px]">{pct}%</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -145,7 +155,7 @@ export default function LandingCanvas() {
           </Canvas>
         </WorldContext.Provider>
       </div>
-      <LoadingLabel />
+      <LoadingScreen />
       <HoverTag world={world} />
       {leaving && (
         <>

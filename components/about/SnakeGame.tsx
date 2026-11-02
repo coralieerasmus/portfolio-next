@@ -3,15 +3,21 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { gameState } from "./gameState";
 
-// Snake on a yellow grid. Pink snake, gold stars to eat.
+// Snake on a yellow grid. Pink snake, little envelopes (letters for Coralie)
+// to catch. Catch them all and you've got mail: the win screen has a button
+// to send her an email.
 // Steer with the arrow keys / WASD, or swipe on a phone.
 
 const ROWS = 16; // grid rows; the number of columns follows the board's shape
 const START_STEP = 150; // ms per move at the start
 const MIN_STEP = 70; // fastest it gets
-const SPEED_UP = 4; // ms faster per star eaten
+const SPEED_UP = 4; // ms faster per letter caught
 const BEST_KEY = "coralie-snake-best";
-const WIN_SCORE = 5; // stars to eat to win (so the game isn't endless)
+const WIN_SCORE = 5; // letters to catch to win (so the game isn't endless)
+const EMAIL = "coralierasmus@gmail.com";
+const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("I beat your snake game")}&body=${encodeURIComponent(
+  "Hi Coralie,\n\nI caught all your letters, so here's a real one.\n\n"
+)}`;
 
 // What it says when you crash. One is picked at random each time.
 const DEATH_LINES = [
@@ -26,6 +32,7 @@ const DEATH_LINES = [
 const WIN_LINES = [
   "you're now legally obligated to email me",
   "omg ur so good at this, hire me?",
+  "you caught all my letters. now send me one?",
 ];
 
 const pick = (lines: string[]) => lines[Math.floor(Math.random() * lines.length)];
@@ -36,8 +43,9 @@ const COLORS = {
   snake: "#ff56b6",
   head: "#e5249a",
   eye: "#000",
-  star: "#f5b400",
-  starEdge: "#a86f00",
+  letter: "#ffffff", // envelope paper
+  letterEdge: "#000000",
+  seal: "#ff56b6", // little heart-pink seal on the flap
 };
 
 type Pt = { x: number; y: number };
@@ -62,22 +70,33 @@ function randomFree(snake: Pt[], cols: number, rows: number): Pt {
   return p;
 }
 
-function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+// A little envelope: white paper, black outline, the flap as a V, and a
+// pink seal. c = size of one grid cell. bob = gentle up-and-down float.
+function drawLetter(ctx: CanvasRenderingContext2D, cx: number, cy: number, c: number, bob: number) {
+  const w = c * 0.88;
+  const h = c * 0.62;
+  const x = cx - w / 2;
+  const y = cy - h / 2 + bob;
+  const line = Math.max(1, c * 0.07);
+  ctx.lineWidth = line;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = COLORS.letterEdge;
+  ctx.fillStyle = COLORS.letter;
   ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const rr = i % 2 === 0 ? r : r * 0.42;
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const x = cx + Math.cos(a) * rr;
-    const y = cy + Math.sin(a) * rr;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fillStyle = COLORS.star;
+  ctx.roundRect(x, y, w, h, c * 0.08);
   ctx.fill();
-  ctx.lineWidth = Math.max(1, r * 0.12);
-  ctx.strokeStyle = COLORS.starEdge;
   ctx.stroke();
+  // Flap
+  ctx.beginPath();
+  ctx.moveTo(x + line / 2, y + line / 2);
+  ctx.lineTo(cx, y + h * 0.58);
+  ctx.lineTo(x + w - line / 2, y + line / 2);
+  ctx.stroke();
+  // Seal
+  ctx.fillStyle = COLORS.seal;
+  ctx.beginPath();
+  ctx.arc(cx, y + h * 0.56, c * 0.11, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 export default function SnakeGame() {
@@ -167,7 +186,10 @@ export default function SnakeGame() {
       }
       ctx.stroke();
 
-      if (g.food) drawStar(ctx, (g.food.x + 0.5) * cw, (g.food.y + 0.5) * ch, c * 0.48);
+      if (g.food) {
+        const bob = Math.sin(performance.now() / 260) * c * 0.06;
+        drawLetter(ctx, (g.food.x + 0.5) * cw, (g.food.y + 0.5) * ch, c, bob);
+      }
 
       g.snake.forEach((s, i) => {
         ctx.fillStyle = i === 0 ? COLORS.head : COLORS.snake;
@@ -356,7 +378,7 @@ export default function SnakeGame() {
           aria-live="polite"
         >
           <span>
-            stars {score}/{WIN_SCORE}
+            mail {score}/{WIN_SCORE}
           </span>
           <span>best {best}</span>
         </div>
@@ -374,7 +396,7 @@ export default function SnakeGame() {
           </p>
           <div className="flex flex-col items-center gap-[2.5cqmin] text-center">
             {status === "won" && (
-              <p className="font-title text-[7cqmin] leading-none text-[#e5249a]">you win!</p>
+              <p className="font-title text-[7cqmin] leading-none text-[#e5249a]">you&apos;ve got mail!</p>
             )}
             {(status === "over" || status === "won") && (
               <div className="flex max-w-[70cqw] flex-col items-center gap-[1.5cqmin]">
@@ -385,6 +407,17 @@ export default function SnakeGame() {
                 </p>
               </div>
             )}
+            {/* Won: the reward is a real letter to send. */}
+            {status === "won" && (
+              <a
+                href={MAILTO}
+                data-cursor="send"
+                className="inline-flex items-center gap-[1.2cqmin] rounded-full border-2 border-black bg-pink px-[3cqmin] py-[1.2cqmin] text-[3.6cqmin] leading-none transition-transform hover:-rotate-2 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+              >
+                send me a real one
+                <span aria-hidden="true">✉</span>
+              </a>
+            )}
             <button
               type="button"
               className={`${button} ${status === "ready" ? "text-[11cqw] md:text-[7.5cqw]" : "text-[6.5cqw] md:text-[4cqw]"}`}
@@ -392,7 +425,7 @@ export default function SnakeGame() {
             >
               {status === "ready" ? "Play" : "Play again"}
             </button>
-            <p className="text-[3.4cqmin]">eat {WIN_SCORE} stars to win · arrow keys or swipe</p>
+            <p className="text-[3.4cqmin]">catch {WIN_SCORE} letters to win · arrow keys or swipe</p>
           </div>
         </div>
       )}

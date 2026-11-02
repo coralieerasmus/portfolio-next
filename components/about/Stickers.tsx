@@ -1,9 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import HelloPopup from "./HelloPopup";
-import { gameState } from "./gameState";
 
 // The stickers that slowly pop up the longer you stay on the page, in the
 // order they appear. left/top/width are in "design pixels" of the 402px-wide
@@ -88,8 +86,6 @@ const START_GAP = 7000; // ms between the first and second sticker
 const SPEED_UP = 0.8; // each next gap is this much of the previous one (lower = speeds up faster)
 const MIN_GAP = 1200; // the gap never gets shorter than this
 const STAR_GAP = 220; // ms between the stars of a star sticker
-const POPUP_DELAY = 5000; // ms after the last sticker (and its stars) before the "Hello?" poster pops up
-const AFTER_GAME_DELAY = 4000; // if someone's playing Snake, wait until the game ends + this long
 
 // Phone layout -> desktop layout: lines up the text column and photo of the
 // two designs, and makes the stickers a bit smaller on the wider screen.
@@ -121,28 +117,6 @@ function placeStyle(s: Sticker): CSSProperties {
 
 export default function Stickers() {
   const [count, setCount] = useState(0);
-  const [popup, setPopup] = useState<"waiting" | "open" | "closed">("waiting");
-  const closePopup = useCallback(() => setPopup("closed"), []);
-
-  // Once every sticker is on, wait a moment, then the "Hello?" poster is due.
-  const [due, setDue] = useState(false);
-  useEffect(() => {
-    if (count < STICKERS.length) return;
-    const last = STICKERS[STICKERS.length - 1];
-    const starsTime = (last.parts?.length ?? 0) * STAR_GAP;
-    const t = setTimeout(() => setDue(true), starsTime + POPUP_DELAY);
-    return () => clearTimeout(t);
-  }, [count]);
-
-  // Never interrupt a game of Snake: wait until nobody's playing, and give
-  // the game-over screen a few seconds first.
-  const playing = useSyncExternalStore(gameState.subscribe, gameState.isPlaying, gameState.serverSnapshot);
-  useEffect(() => {
-    if (!due || playing || popup !== "waiting") return;
-    const wait = Math.max(0, gameState.lastGameEnd() + AFTER_GAME_DELAY - Date.now());
-    const t = setTimeout(() => setPopup("open"), wait);
-    return () => clearTimeout(t);
-  }, [due, playing, popup]);
 
   // Stickers appear one by one: slow at first, then faster and faster.
   useEffect(() => {
@@ -162,7 +136,6 @@ export default function Stickers() {
 
   return (
     <>
-      {popup === "open" && <HelloPopup onClose={closePopup} />}
       <div className="pointer-events-none absolute inset-0 z-5" aria-hidden="true">
         {STICKERS.slice(0, count).map((s) =>
           s.parts ? (
