@@ -48,18 +48,18 @@ const column = "@container mx-auto w-[min(100%,720px)] md:w-full md:px-8 md:pt-1
 // over the photo, a small pink caps paragraph under it, and "About my
 // brain" small and black under the photo.
 const heading =
-  "mb-9 font-title leading-none text-[calc(7.6*var(--spacing))] uppercase tracking-[0.01em] md:mb-4 md:font-sans md:text-[calc(54*var(--spacing))] md:normal-case md:leading-[0.82] md:tracking-[-0.055em] md:whitespace-nowrap";
+  "mb-[calc(54*var(--spacing))] max-w-[calc(150*var(--spacing))] font-sans text-[calc(50*var(--spacing))] leading-[0.82] tracking-[-0.055em] md:mb-4 md:max-w-none md:text-[calc(54*var(--spacing))] md:whitespace-nowrap";
 // Desktop "About my brain": a bold little ad-style block (ref: the
 // Scapegrace "Meet Mai." page), a short bold title over bold, tight text.
 const subheading =
-  "mb-9 font-title leading-none text-[calc(7.6*var(--spacing))] uppercase tracking-[0.01em] md:mb-4 md:font-sans md:text-[calc(6.4*var(--spacing))] md:normal-case md:leading-[0.95] md:tracking-[-0.03em]";
+  "mb-4 font-sans text-[calc(22*var(--spacing))] leading-[0.95] tracking-[-0.03em] md:text-[calc(6.4*var(--spacing))]";
 // Desktop "About me" text: set like the body of a magazine spread, in big
 // pink sentence case with tight lines and hyphenation (ref: the Pramuk spread).
 const copy =
-  "text-[calc(8.6*var(--spacing))] leading-[0.92] tracking-[-0.01em] md:text-[calc(5.8*var(--spacing))] md:leading-[1.06] md:tracking-[-0.012em] md:hyphens-auto md:[text-wrap:pretty]";
+  "text-[calc(13*var(--spacing))] leading-[1.1] tracking-[-0.01em] hyphens-auto md:text-[calc(5.8*var(--spacing))] md:leading-[1.06] md:tracking-[-0.012em] md:hyphens-auto md:[text-wrap:pretty]";
 // Desktop: the same type as the "About me" text above it, a size smaller.
 const brainCopy =
-  "text-[calc(8.6*var(--spacing))] leading-[0.92] tracking-[-0.01em] md:text-[calc(4.2*var(--spacing))] md:leading-[1.12] md:tracking-[-0.01em] md:hyphens-auto md:[text-wrap:pretty]";
+  "text-[calc(13*var(--spacing))] leading-[1.1] tracking-[-0.01em] hyphens-auto md:text-[calc(4.2*var(--spacing))] md:leading-[1.12] md:tracking-[-0.01em] md:hyphens-auto md:[text-wrap:pretty]";
 
 export default function AboutPage() {
   return (
@@ -67,7 +67,7 @@ export default function AboutPage() {
 
       <main>
         <div className={column}>
-          <div className={`${design} relative h-771 md:mx-auto md:h-380 md:w-390`}>
+          <div className={`${design} relative h-1000 md:mx-auto md:h-380 md:w-390`}>
             <p className="absolute right-50 top-80 text-[calc(8*var(--spacing))] text-pink md:left-290 md:right-auto md:-top-1 md:z-3 md:origin-bottom-right md:rotate-[3deg] md:whitespace-nowrap md:text-[calc(4.5*var(--spacing))]">
               coralie erasmus
             </p>
@@ -95,7 +95,7 @@ export default function AboutPage() {
               />
             </TiltPhoto>
 
-            <section className="absolute left-55 top-96 z-1 w-222 text-pink md:left-24 md:top-12 md:z-3 md:w-158">
+            <section className="absolute left-30 top-100 z-3 w-342 text-pink md:left-24 md:top-12 md:z-3 md:w-158">
               <h1 className={`reveal-text ${heading}`}>
                 <Words text="About me" />
               </h1>
@@ -106,7 +106,7 @@ export default function AboutPage() {
               </p>
             </section>
 
-            <section className="absolute left-55 top-276 z-1 w-222 text-pink md:left-24 md:top-120 md:w-158">
+            <section className="absolute left-30 top-460 z-1 w-342 text-pink md:left-24 md:top-120 md:w-158">
               <h2 className={`reveal-text ${subheading}`}>
                 <Words text="Meet my brain." />
               </h2>
@@ -117,12 +117,12 @@ export default function AboutPage() {
               </p>
             </section>
 
-            <p className="reveal-text absolute left-91 top-400 w-220 text-center text-[calc(13.5*var(--spacing))] leading-none tracking-[-0.01em] md:hidden">
+            <p className="reveal-text absolute left-91 top-640 w-220 text-center text-[calc(13.5*var(--spacing))] leading-none tracking-[-0.01em] md:hidden">
               <Words text="Too much information? Rest your mind and play a game." />
             </p>
 
             {/* Phones: a square board. Desktop: a wide board framed inside the page grid. */}
-            <div className="absolute left-55 top-443 size-293 md:left-0 md:top-196 md:h-184 md:w-390">
+            <div className="absolute left-55 top-683 size-293 md:left-0 md:top-196 md:h-184 md:w-390">
               <SnakeGame />
             </div>
 

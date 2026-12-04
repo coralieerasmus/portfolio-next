@@ -259,7 +259,10 @@ export default function GumballMachine({ items }: { items: GumballItem[] }) {
       {/* Stays in view (sticky) while you scroll through the list on desktop */}
       <div className="md:sticky md:top-20 md:col-span-7 md:col-start-1 md:self-start">
         <div
-          className="relative mx-auto w-full"
+          // The machine sits a bit left in its picture (the knob sticks out on the
+          // left, the shadow on the right), so on phones it's nudged right to
+          // look centred.
+          className="relative mx-auto w-full translate-x-[7%] md:translate-x-0"
           style={{ maxWidth: `min(520px, 80vw, calc((100dvh - 130px) * ${IMG.w / IMG.h}))`, aspectRatio: `${IMG.w} / ${IMG.h}` }}
         >
           <div className={`absolute inset-0 ${phase === "shaking" ? "gm-shake" : ""}`}>
@@ -407,7 +410,7 @@ export default function GumballMachine({ items }: { items: GumballItem[] }) {
               <p className="mt-3 max-w-[30ch] text-[22px] leading-[1.1] tracking-[-0.02em] md:text-[28px]">
                 {busy ? "Here it comes…" : "Feeling lucky? Turn the knob."}
                 {/* The Turn button sits right after the text, at the end of the line */}
-                <span className="ml-4 inline-block align-[0.2em]">
+                <span className="mt-4 block md:ml-4 md:mt-0 md:inline-block md:align-[0.2em]">
                   {/* Does the same as clicking the machine */}
                   <button
                     type="button"

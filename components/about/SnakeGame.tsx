@@ -158,8 +158,10 @@ export default function SnakeGame() {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) return;
-      g.rows = ROWS;
-      g.cols = Math.max(8, Math.round(w / (h / ROWS)));
+      // Small boards (phones) get fewer, bigger cells, so the pixels stay
+      // chunky and the snake is easy to see and steer.
+      g.rows = h < 420 ? 12 : ROWS;
+      g.cols = Math.max(8, Math.round(w / (h / g.rows)));
     }
 
     try {
@@ -448,16 +450,16 @@ export default function SnakeGame() {
       )}
 
       {status !== "playing" && (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-[1.5%] flex items-center justify-center bg-[#fff63e]/85">
           <p
-            className="absolute left-[9cqw] top-1/2 flex -translate-y-1/2 flex-col font-pixel text-[5cqmin] leading-[1.15] md:left-[16cqw] md:text-[8cqmin]"
+            className="absolute left-[16cqw] top-1/2 hidden -translate-y-1/2 flex-col font-pixel text-[8cqmin] leading-[1.15] md:flex"
             aria-hidden="true"
           >
             {"SNAKE".split("").map((l, i) => (
               <span key={i}>{l}</span>
             ))}
           </p>
-          <div className="flex flex-col items-center gap-[2.5cqmin] text-center">
+          <div className="flex max-w-[86cqw] flex-col items-center gap-[3cqmin] text-center">
             {status === "won" && (
               <p className="font-pixel text-[6cqmin] uppercase leading-none text-[#e5249a]">you&apos;ve got mail!</p>
             )}
@@ -483,12 +485,12 @@ export default function SnakeGame() {
             )}
             <button
               type="button"
-              className={`${button} ${status === "ready" ? "text-[11cqw] md:text-[7.5cqw]" : "text-[6.5cqw] md:text-[4cqw]"}`}
+              className={`${button} ${status === "ready" ? "text-[13cqw] md:text-[7.5cqw]" : "text-[8cqw] md:text-[4cqw]"}`}
               onClick={() => startRef.current()}
             >
               {status === "ready" ? "Play" : "Play again"}
             </button>
-            <p className="font-pixel text-[3cqmin]">catch {WIN_SCORE} letters to win · arrow keys or swipe</p>
+            <p className="font-pixel text-[3.6cqmin] leading-[1.4] [text-wrap:balance] md:text-[3cqmin]">catch {WIN_SCORE} letters to win · arrow keys or swipe</p>
           </div>
         </div>
       )}

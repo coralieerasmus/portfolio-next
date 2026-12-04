@@ -67,18 +67,18 @@ const PINK_STARS: Part[] = [
 // Order: first the stickers around the edges (they don't cover any text),
 // then the ones that land on top of the text, so there's time to read first.
 const STICKERS: Sticker[] = [
-  { src: "/about/trix.png", w: 87, h: 87, left: 300, top: 72, width: 56, z: 1, dLeft: 300, dTop: -2, dWidth: 44 },
-  { src: "/about/mouse.png", w: 96, h: 96, left: 300, top: 180, width: 82, z: 3, dLeft: 300, dTop: 86, dWidth: 72 },
-  { src: "/about/take-it-easy.png", w: 92, h: 29, left: 20, top: 75, width: 58, z: 1, dLeft: 6, dTop: 2, dWidth: 60 },
-  { src: "/about/gecko.png", w: 172, h: 173, left: 266, top: 260, width: 104, z: 2, dLeft: 250, dTop: 140, dWidth: 56 },
-  { src: "/about/monkey.png", w: 65, h: 67, left: 210, top: 82, width: 36, z: 1, dLeft: 196, dTop: 0, dWidth: 28 },
-  { src: "/about/pointer.png", w: 80, h: 80, left: 252, top: 318, width: 50, z: 6, dLeft: 214, dTop: 164, dWidth: 30 },
-  { src: "/about/cat.png", w: 82, h: 64, left: 30, top: 172, width: 66, z: 1, dLeft: -6, dTop: 66, dWidth: 54 },
-  { src: "/about/charlie.png", w: 140, h: 249, left: 135, top: 78, width: 62, z: 2, dLeft: 112, dTop: 4, dWidth: 72 },
-  { src: "/about/pink-stars.png", w: 300, h: 341, left: 60, top: 245, width: 92, z: 4, parts: PINK_STARS, dLeft: 40, dTop: 126, dWidth: 56 },
-  { src: "/about/cool.png", w: 71, h: 61, left: 178, top: 285, width: 58, z: 3, dLeft: 160, dTop: 150, dWidth: 40 },
-  { src: "/about/catgirl.png", w: 105, h: 105, left: 118, top: 222, width: 74, z: 3, dLeft: 70, dTop: 104, dWidth: 44 },
-  { src: "/about/gold-stars.png", w: 416, h: 539, left: 165, top: 125, width: 140, z: 5, parts: GOLD_STARS, dLeft: 160, dTop: 30, dWidth: 90 },
+  { src: "/about/trix.png", w: 87, h: 87, left: 322, top: 68, width: 50, z: 1, dLeft: 300, dTop: -2, dWidth: 44 },
+  { src: "/about/mouse.png", w: 96, h: 96, left: 292, top: 404, width: 80, z: 3, dLeft: 300, dTop: 86, dWidth: 72 },
+  { src: "/about/take-it-easy.png", w: 92, h: 29, left: 20, top: 70, width: 60, z: 1, dLeft: 6, dTop: 2, dWidth: 60 },
+  { src: "/about/gecko.png", w: 172, h: 173, left: 18, top: 618, width: 70, z: 2, dLeft: 250, dTop: 140, dWidth: 56 },
+  { src: "/about/monkey.png", w: 65, h: 67, left: 236, top: 78, width: 30, z: 1, dLeft: 196, dTop: 0, dWidth: 28 },
+  { src: "/about/pointer.png", w: 80, h: 80, left: 250, top: 650, width: 40, z: 6, dLeft: 214, dTop: 164, dWidth: 30 },
+  { src: "/about/cat.png", w: 82, h: 64, left: 122, top: 150, width: 58, z: 1, dLeft: -6, dTop: 66, dWidth: 54 },
+  { src: "/about/charlie.png", w: 140, h: 249, left: 200, top: 150, width: 36, z: 2, dLeft: 112, dTop: 4, dWidth: 72 },
+  { src: "/about/pink-stars.png", w: 300, h: 341, left: 24, top: 404, width: 72, z: 4, parts: PINK_STARS, dLeft: 40, dTop: 126, dWidth: 56 },
+  { src: "/about/cool.png", w: 71, h: 61, left: 300, top: 612, width: 56, z: 3, dLeft: 160, dTop: 150, dWidth: 40 },
+  { src: "/about/catgirl.png", w: 105, h: 105, left: 170, top: 414, width: 48, z: 3, dLeft: 70, dTop: 104, dWidth: 44 },
+  { src: "/about/gold-stars.png", w: 416, h: 539, left: 296, top: 196, width: 90, z: 5, parts: GOLD_STARS, dLeft: 160, dTop: 30, dWidth: 90 },
 ];
 
 // Timing: the stickers start slow and come faster and faster.
