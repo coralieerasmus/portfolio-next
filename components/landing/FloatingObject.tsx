@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { TessellateModifier } from "three/examples/jsm/modifiers/TessellateModifier.js";
-import { CLICK, INTRO, ORBIT, PHYSICS as P, type ObjectConfig, type Orbit, type Sway, type Wave } from "./objects";
+import { CLICK, HOVER, INTRO, ORBIT, PHYSICS as P, type ObjectConfig, type Orbit, type Sway, type Wave } from "./objects";
 import { useWorld, type Body, type BoxCollider, type World } from "./world";
 import { createStudioEnv } from "./studioEnv";
 
@@ -485,7 +485,8 @@ function FloatingBody({ config, index, clusterSize, scene }: Props & { scene: TH
 
   // Centre the model on its own origin and measure it, so every model can be
   // sized the same way no matter how it was exported.
-  const { model, maxDim, dims } = useMemo(() => {
+  const focus = useRef({ dim: 0, up: 0 });
+  const { model, maxDim, dims, fadeMats } = useMemo(() => {
     const m = scene.clone(true);
     m.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -548,12 +549,27 @@ reflectedLight.directSpecular *= ${amount.toFixed(3)};`
         mesh.material = Array.isArray(mesh.material) ? mesh.material.map(fix) : fix(mesh.material);
       }
     });
+    // Materials of the floating objects, so they can fade back when you
+    // hover another object (see HOVER in objects.ts). The necklace never fades.
+    const fadeMats: THREE.Material[] = [];
+    if (!fixed) {
+      m.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+          if (fadeMats.includes(mat)) continue;
+          fadeMats.push(mat);
+          mat.userData.baseOpacity = mat.opacity;
+          mat.transparent = true;
+        }
+      });
+    }
     m.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(m);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     m.position.sub(center);
-    return { model: m, maxDim: Math.max(size.x, size.y, size.z), dims: size };
+    return { model: m, maxDim: Math.max(size.x, size.y, size.z), dims: size, fadeMats };
   }, [scene, config.wave, config.envIntensity, config.brightness, config.metalness, config.roughness, config.directLight, config.sway, studioEnv, fixed, waveUniforms, swayUniforms]);
 
   const baseRotation = useMemo(
@@ -687,7 +703,16 @@ reflectedLight.directSpecular *= ${amount.toFixed(3)};`
       const local = THREE.MathUtils.clamp((t - world.startTime - index * 0.09) / 0.9, 0, 1);
       appear = local === 0 ? 0.0001 : easeOutBack(local);
     }
-    g.scale.setScalar(appear);
+    // Hover focus: the object under the cursor grows a little, the others
+    // fade back and shrink (not while dragging them around).
+    const hovering = world.hoverId !== null && !world.pressing && !world.magnet;
+    const f = focus.current;
+    const kf = 1 - Math.exp(-HOVER.speed * dt);
+    f.dim += ((hovering && world.hoverId !== config.id ? 1 : 0) - f.dim) * kf;
+    f.up += ((hovering && world.hoverId === config.id ? 1 : 0) - f.up) * kf;
+    g.scale.setScalar(appear * (1 - HOVER.shrink * f.dim + HOVER.grow * f.up));
+    const opacity = 1 - (1 - HOVER.fade) * f.dim;
+    for (const mat of fadeMats) mat.opacity = (mat.userData.baseOpacity ?? 1) * opacity;
 
     // The eyeball keeps an eye on the cursor.
     const l = look.current;
@@ -718,10 +743,12 @@ reflectedLight.directSpecular *= ${amount.toFixed(3)};`
                   e.stopPropagation();
                   if (CLICK.hoverCursor && !world.pressing) gl.domElement.style.cursor = "pointer";
                   world.hoverLabel = config.label ?? null; // shows the hover tag
+                  world.hoverId = config.id; // the other objects fade back
                 }}
                 onPointerOut={() => {
                   gl.domElement.style.cursor = "";
                   if (world.hoverLabel === (config.label ?? null)) world.hoverLabel = null;
+                  if (world.hoverId === config.id) world.hoverId = null;
                 }}
               >
                 <boxGeometry args={[dims.x, dims.y, Math.max(dims.z, maxDim * 0.05)]} />

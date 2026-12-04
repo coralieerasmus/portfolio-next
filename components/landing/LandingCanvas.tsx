@@ -88,6 +88,7 @@ function HoverTag({ world }: { world: World }) {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", move);
       world.hoverLabel = null;
+      world.hoverId = null;
     };
   }, [world]);
 
@@ -122,6 +123,7 @@ export default function LandingCanvas() {
   useEffect(() => {
     world.navigate = (href) => {
       world.hoverLabel = null;
+      world.hoverId = null;
       setLeaving(true);
       router.push(href);
     };

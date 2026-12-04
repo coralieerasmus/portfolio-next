@@ -43,17 +43,26 @@ export default function Cursor() {
     let visible = 0;
     let raf = 0;
 
-    const move = (e: PointerEvent) => {
-      mx = e.clientX;
-      my = e.clientY;
-      visible = 1;
-      const t = e.target as HTMLElement | null;
+    // Works out the label and size for whatever is under the cursor.
+    const check = (t: HTMLElement | null) => {
       const tagged = t?.closest?.("[data-cursor]") as HTMLElement | null;
       const text = tagged?.dataset.cursor || document.body.dataset.cursorLabel || "";
       const clickable =
         !!t?.closest?.("a, button, [role='button'], label, summary") || t?.style?.cursor === "pointer";
       target = clickable ? 1.25 : text ? 1.1 : 1;
       if (l.textContent !== text) l.textContent = text;
+    };
+    const move = (e: PointerEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+      visible = 1;
+      check(e.target as HTMLElement | null);
+    };
+    // Scrolling moves the page under a still mouse: check again what's under
+    // it, so a label like "say hi" doesn't stay behind.
+    const onScroll = () => {
+      if (!visible) return;
+      check(document.elementFromPoint(mx, my) as HTMLElement | null);
     };
     const down = () => (press = 0.8);
     const up = () => (press = 1);
@@ -72,6 +81,7 @@ export default function Cursor() {
     };
 
     window.addEventListener("pointermove", move);
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointerup", up);
     document.addEventListener("pointerleave", out);
@@ -79,6 +89,7 @@ export default function Cursor() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
       document.removeEventListener("pointerleave", out);

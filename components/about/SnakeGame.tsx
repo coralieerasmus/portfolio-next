@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { gameState } from "./gameState";
 
-// Snake on a yellow grid. Pink snake, little envelopes (letters for Coralie)
+// Snake on a yellow pixel screen (like an old Nokia). The snake is a chain of pink pixel blocks, little envelopes (letters for Coralie)
 // to catch. Catch them all and you've got mail: the win screen has a button
 // to send her an email.
 // Steer with the arrow keys / WASD, or swipe on a phone.
@@ -22,7 +22,7 @@ const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("I beat your snake 
 // What it says when you crash. One is picked at random each time.
 const DEATH_LINES = [
   "skill issue",
-  "rest your mind, she said. relaxing, she said.",
+  "this was supposed to be the relaxing part.",
   "game over. time to touch grass",
   "you died. but you can always try again.",
   "rip 💀",
@@ -39,13 +39,12 @@ const pick = (lines: string[]) => lines[Math.floor(Math.random() * lines.length)
 
 const COLORS = {
   board: "#fff63e",
-  grid: "#ece22f",
   snake: "#ff56b6",
   head: "#e5249a",
-  eye: "#000",
   letter: "#ffffff", // envelope paper
   letterEdge: "#000000",
-  seal: "#ff56b6", // little heart-pink seal on the flap
+  off: "#f2e72f", // the "switched off" LCD pixels in the background
+  frame: "#000000", // pixel frame round the board
 };
 
 type Pt = { x: number; y: number };
@@ -70,33 +69,53 @@ function randomFree(snake: Pt[], cols: number, rows: number): Pt {
   return p;
 }
 
-// A little envelope: white paper, black outline, the flap as a V, and a
-// pink seal. c = size of one grid cell. bob = gentle up-and-down float.
-function drawLetter(ctx: CanvasRenderingContext2D, cx: number, cy: number, c: number, bob: number) {
-  const w = c * 0.88;
-  const h = c * 0.62;
-  const x = cx - w / 2;
-  const y = cy - h / 2 + bob;
-  const line = Math.max(1, c * 0.07);
-  ctx.lineWidth = line;
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = COLORS.letterEdge;
-  ctx.fillStyle = COLORS.letter;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, c * 0.08);
-  ctx.fill();
-  ctx.stroke();
-  // Flap
-  ctx.beginPath();
-  ctx.moveTo(x + line / 2, y + line / 2);
-  ctx.lineTo(cx, y + h * 0.58);
-  ctx.lineTo(x + w - line / 2, y + line / 2);
-  ctx.stroke();
-  // Seal
-  ctx.fillStyle = COLORS.seal;
-  ctx.beginPath();
-  ctx.arc(cx, y + h * 0.56, c * 0.11, 0, Math.PI * 2);
-  ctx.fill();
+// ---- Pixel look (like an old Nokia screen) -------------------------------
+// Every grid cell is a block of PX × PX little square "LCD pixels". The
+// snake and the envelope are drawn with them.
+const PX = 9;
+
+
+// The envelope (k = black outline, w = white paper): a wide rectangle with
+// the flap as a V from the top corners down to the middle.
+const ENVELOPE = [
+  "kkkkkkkkk",
+  "kkwwwwwkk",
+  "kwkwwwkwk",
+  "kwwkwkwwk",
+  "kwwwkwwwk",
+  "kwwwwwwwk",
+  "kkkkkkkkk",
+];
+
+// One LCD pixel: a small square with a hairline gap around it.
+function pix(ctx: CanvasRenderingContext2D, x: number, y: number, pw: number, ph: number) {
+  const g = Math.max(0.6, Math.min(pw, ph) * 0.14);
+  ctx.fillRect(x + g / 2, y + g / 2, pw - g, ph - g);
+}
+
+// Draws a bitmap (rows of characters) into grid cell (cx, cy), starting at
+// pixel (ox, oy) inside the cell. colors maps a character to a fill colour.
+function bitmap(
+  ctx: CanvasRenderingContext2D,
+  rows: string[],
+  cx: number,
+  cy: number,
+  cw: number,
+  ch: number,
+  ox: number,
+  oy: number,
+  colors: Record<string, string>
+) {
+  const pw = cw / PX;
+  const ph = ch / PX;
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const col = colors[row[x]];
+      if (!col) continue;
+      ctx.fillStyle = col;
+      pix(ctx, cx * cw + (ox + x) * pw, cy * ch + (oy + y) * ph, pw, ph);
+    }
+  });
 }
 
 export default function SnakeGame() {
@@ -150,6 +169,42 @@ export default function SnakeGame() {
       // Storage blocked: best score just won't be remembered.
     }
 
+    // The background (LCD pixels + frame) only changes when the board
+    // changes size, so it's drawn once onto a spare canvas and copied.
+    let bg: HTMLCanvasElement | null = null;
+    let bgKey = "";
+
+    function drawBackground(w: number, h: number, dpr: number, cw: number, ch: number) {
+      const key = `${w}x${h}x${dpr}x${g.cols}x${g.rows}`;
+      if (bg && bgKey === key) return bg;
+      bg = bg ?? document.createElement("canvas");
+      bgKey = key;
+      bg.width = Math.round(w * dpr);
+      bg.height = Math.round(h * dpr);
+      const b = bg.getContext("2d")!;
+      b.setTransform(dpr, 0, 0, dpr, 0, 0);
+      b.fillStyle = COLORS.board;
+      b.fillRect(0, 0, w, h);
+      const pw = cw / PX;
+      const ph = ch / PX;
+      const nx = g.cols * PX;
+      const ny = g.rows * PX;
+      // every pixel faintly "off", like an LCD
+      b.fillStyle = COLORS.off;
+      for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) pix(b, x * pw, y * ph, pw, ph);
+      // a pixel frame along the edge (the snake's letters never touch it)
+      b.fillStyle = COLORS.frame;
+      for (let x = 0; x < nx; x++) {
+        pix(b, x * pw, 0, pw, ph);
+        pix(b, x * pw, (ny - 1) * ph, pw, ph);
+      }
+      for (let y = 0; y < ny; y++) {
+        pix(b, 0, y * ph, pw, ph);
+        pix(b, (nx - 1) * pw, y * ph, pw, ph);
+      }
+      return bg;
+    }
+
     function draw() {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -164,51 +219,62 @@ export default function SnakeGame() {
         canvas.width = pw;
         canvas.height = ph;
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const cw = w / g.cols;
       const ch = h / g.rows;
-      const c = Math.min(cw, ch);
 
-      ctx.fillStyle = COLORS.board;
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = COLORS.grid;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let i = 1; i < g.cols; i++) {
-        const x = Math.round(i * cw) + 0.5;
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-      }
-      for (let i = 1; i < g.rows; i++) {
-        const y = Math.round(i * ch) + 0.5;
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-      }
-      ctx.stroke();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(drawBackground(w, h, dpr, cw, ch), 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      // The envelope blinks a little (every other half second it shifts a pixel).
       if (g.food) {
-        const bob = Math.sin(performance.now() / 260) * c * 0.06;
-        drawLetter(ctx, (g.food.x + 0.5) * cw, (g.food.y + 0.5) * ch, c, bob);
+        const hop = Math.floor(performance.now() / 450) % 2;
+        bitmap(ctx, ENVELOPE, g.food.x, g.food.y, cw, ch, 0, 1 + hop, {
+          k: COLORS.letterEdge,
+          w: COLORS.letter,
+        });
       }
 
-      g.snake.forEach((s, i) => {
-        ctx.fillStyle = i === 0 ? COLORS.head : COLORS.snake;
-        ctx.beginPath();
-        ctx.roundRect(s.x * cw + 1.5, s.y * ch + 1.5, cw - 3, ch - 3, c * 0.32);
-        ctx.fill();
-      });
-
-      // Eyes, looking where it's going.
-      const head = g.snake[0];
-      if (head) {
-        const cx = (head.x + 0.5) * cw;
-        const cy = (head.y + 0.5) * ch;
-        const side = { x: -g.dir.y, y: g.dir.x };
-        ctx.fillStyle = COLORS.eye;
-        for (const k of [-1, 1]) {
-          ctx.beginPath();
-          ctx.arc(cx + g.dir.x * c * 0.15 + side.x * k * c * 0.2, cy + g.dir.y * c * 0.15 + side.y * k * c * 0.2, c * 0.08, 0, Math.PI * 2);
-          ctx.fill();
+      // The snake, Nokia style: a chain of chunky pixel blocks. Each block
+      // reaches over to its neighbours with a slightly narrower "neck", the
+      // tail end is smaller, and the head has two eyes looking ahead.
+      const pwx = cw / PX;
+      const phy = ch / PX;
+      const dot = (cx: number, cy: number, x: number, y: number) => pix(ctx, cx * cw + x * pwx, cy * ch + y * phy, pwx, phy);
+      const n = g.snake.length;
+      for (let i = n - 1; i >= 0; i--) {
+        const seg = g.snake[i];
+        const head = i === 0;
+        const tail = i === n - 1;
+        ctx.fillStyle = head ? COLORS.head : COLORS.snake;
+        // the block itself (the tail a bit smaller)
+        const a = tail ? 2 : 1;
+        const b = tail ? PX - 3 : PX - 2;
+        for (let y = a; y <= b; y++) for (let x = a; x <= b; x++) dot(seg.x, seg.y, x, y);
+        // necks towards the neighbours, so the body is one connected chain
+        for (const nb of [g.snake[i - 1], g.snake[i + 1]]) {
+          if (!nb) continue;
+          const dx = nb.x - seg.x;
+          const dy = nb.y - seg.y;
+          if (Math.abs(dx) + Math.abs(dy) !== 1) continue;
+          for (let k = 2; k <= PX - 3; k++) {
+            if (dx === 1) dot(seg.x, seg.y, PX - 1, k);
+            if (dx === -1) dot(seg.x, seg.y, 0, k);
+            if (dy === 1) dot(seg.x, seg.y, k, PX - 1);
+            if (dy === -1) dot(seg.x, seg.y, k, 0);
+          }
+        }
+        if (head) {
+          // two eyes on the front half, side by side across the direction
+          ctx.fillStyle = COLORS.letterEdge;
+          const fx = g.dir.x;
+          const fy = g.dir.y;
+          const c = (PX - 1) / 2; // middle pixel
+          for (const side of [-2, 2]) {
+            const x = c + fx * 2 + (fy !== 0 ? side : 0);
+            const y = c + fy * 2 + (fx !== 0 ? side : 0);
+            dot(seg.x, seg.y, x, y);
+          }
         }
       }
     }
@@ -277,11 +343,8 @@ export default function SnakeGame() {
       fitGrid();
       const mx = Math.floor(g.cols / 2);
       const my = Math.floor(g.rows / 2);
-      g.snake = [
-        { x: mx, y: my },
-        { x: mx - 1, y: my },
-        { x: mx - 2, y: my },
-      ];
+      // Five long, so it spells SNAKE from the start.
+      g.snake = [0, 1, 2, 3, 4].map((k) => ({ x: mx - k, y: my }));
       g.dir = { x: 1, y: 0 };
       g.queue = [];
       g.food = randomFree(g.snake, g.cols, g.rows);
@@ -360,7 +423,7 @@ export default function SnakeGame() {
   // Text in the game scales with the board: cqmin = 1% of the board's shorter
   // side, cqw = 1% of its width. The board also resets Tailwind's spacing.
   const button =
-    "cursor-pointer border-0 bg-transparent px-[2cqmin] py-[1cqmin] font-title uppercase leading-none text-transparent [-webkit-text-stroke:1px_#000] hover:text-pink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black";
+    "cursor-pointer border-0 bg-transparent px-[2cqmin] py-[1cqmin] font-pixel font-bold uppercase leading-none text-black hover:text-pink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black";
 
   return (
     <div
@@ -374,7 +437,7 @@ export default function SnakeGame() {
 
       {status === "playing" && (
         <div
-          className="pointer-events-none absolute inset-x-[3cqmin] top-[2.5cqmin] flex justify-between font-title text-[3.2cqmin]"
+          className="pointer-events-none absolute inset-x-[4cqmin] top-[3.2cqmin] flex justify-between font-pixel text-[3.2cqmin] uppercase"
           aria-live="polite"
         >
           <span>
@@ -387,7 +450,7 @@ export default function SnakeGame() {
       {status !== "playing" && (
         <div className="absolute inset-0 flex items-center justify-center">
           <p
-            className="absolute left-[9cqw] top-1/2 flex -translate-y-1/2 flex-col font-title text-[5cqmin] leading-[1.15] md:left-[16cqw] md:text-[8cqmin]"
+            className="absolute left-[9cqw] top-1/2 flex -translate-y-1/2 flex-col font-pixel text-[5cqmin] leading-[1.15] md:left-[16cqw] md:text-[8cqmin]"
             aria-hidden="true"
           >
             {"SNAKE".split("").map((l, i) => (
@@ -396,12 +459,12 @@ export default function SnakeGame() {
           </p>
           <div className="flex flex-col items-center gap-[2.5cqmin] text-center">
             {status === "won" && (
-              <p className="font-title text-[7cqmin] leading-none text-[#e5249a]">you&apos;ve got mail!</p>
+              <p className="font-pixel text-[6cqmin] uppercase leading-none text-[#e5249a]">you&apos;ve got mail!</p>
             )}
             {(status === "over" || status === "won") && (
               <div className="flex max-w-[70cqw] flex-col items-center gap-[1.5cqmin]">
-                <p className="text-[4.2cqmin] leading-[1.1]">{line}</p>
-                <p className="font-title text-[3.4cqmin]">
+                <p className="font-pixel text-[3.8cqmin] leading-[1.2]">{line}</p>
+                <p className="font-pixel text-[3.4cqmin] uppercase">
                   score {score}
                   {newBest && <span className="text-[#e5249a]"> · new best!</span>}
                 </p>
@@ -412,7 +475,7 @@ export default function SnakeGame() {
               <a
                 href={MAILTO}
                 data-cursor="send"
-                className="inline-flex items-center gap-[1.2cqmin] rounded-full border-2 border-black bg-pink px-[3cqmin] py-[1.2cqmin] text-[3.6cqmin] leading-none transition-transform hover:-rotate-2 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                className="inline-flex items-center gap-[1.2cqmin] bg-pink px-[3cqmin] py-[1.2cqmin] text-[3.6cqmin] leading-none transition-transform hover:-rotate-2 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
               >
                 send me a real one
                 <span aria-hidden="true">✉</span>
@@ -425,7 +488,7 @@ export default function SnakeGame() {
             >
               {status === "ready" ? "Play" : "Play again"}
             </button>
-            <p className="text-[3.4cqmin]">catch {WIN_SCORE} letters to win · arrow keys or swipe</p>
+            <p className="font-pixel text-[3cqmin]">catch {WIN_SCORE} letters to win · arrow keys or swipe</p>
           </div>
         </div>
       )}

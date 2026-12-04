@@ -19,7 +19,7 @@ const CSS = `
 }
 .reveal-ready .reveal-img.is-in { opacity: 1; transform: none; }
 
-.reveal-text .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.reveal-text .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.08em 0.08em; margin: 0 -0.08em -0.08em; } /* side padding so tightly spaced letters (the "e" in About me) aren't clipped */
 .reveal-text .w > span { display: inline-block; }
 .reveal-ready .reveal-text .w > span {
   transform: translateY(110%);

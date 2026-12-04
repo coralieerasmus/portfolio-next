@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Silkscreen } from "next/font/google";
 import Cursor from "@/components/Cursor";
+import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
 
 // Main text font: used everywhere by default (Tailwind's font-sans).
@@ -17,6 +19,14 @@ const alte = localFont({
 const nersans = localFont({
   src: "./fonts/NerSans.otf",
   variable: "--font-nersans",
+  display: "swap",
+});
+
+// Pixel font for the Snake game on the about page: use it with font-pixel.
+const pixel = Silkscreen({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  variable: "--font-silkscreen",
   display: "swap",
 });
 
@@ -80,9 +90,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${alte.variable} ${nersans.variable}`}>
+    <html lang="en" className={`${alte.variable} ${nersans.variable} ${pixel.variable}`}>
       <body className="font-sans">
         <style>{SCROLLBAR_CSS}</style>
+        {/* Fixed header (star + menu), the same on every page. */}
+        <SiteHeader />
         {children}
         {/* Custom mouse cursor on every page (mouse/trackpad only). */}
         <Cursor />

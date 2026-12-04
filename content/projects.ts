@@ -42,6 +42,7 @@ export type Block = { media: Media[]; gap?: number } | { text: string };
 
 export type Project = {
   slug: string;
+  name: string; // short project name, used in the projects index and the gumball machine
   title: string;
   kind: string; // e.g. "ASSIGNMENT 2026"
   tags: string[];
@@ -63,6 +64,7 @@ const PLACEHOLDER_CREDITS =
 const LIST: Project[] = [
   {
     slug: "super-local",
+    name: "Super Local",
     link: "https://superlocal.discount/",
     // The paragraph sits next to the wide photo after it (desktop only).
     textBesideNext: true,
@@ -73,7 +75,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/super-local/1.jpg",
+            src: "/projects/super-local/1.webp",
             alt: "Two visitors looking down at a glowing table display in the Super Local installation",
             ratio: 0.667,
             mw: 254,
@@ -86,7 +88,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/super-local/2.jpg",
+            src: "/projects/super-local/2.webp",
             alt: "The Super Local installation with its big blue letters, a screen on a shopping trolley and yellow crate tables",
             ratio: 1.748,
             mw: 402,
@@ -96,7 +98,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/super-local/3.jpg",
+            src: "/projects/super-local/3.webp",
             alt: "Three people posing and smiling behind a glowing display table at the installation",
             ratio: 0.83,
             mw: 254,
@@ -107,6 +109,7 @@ const LIST: Project[] = [
   },
   {
     slug: "www-tribute",
+    name: "WWW Tribute",
     link: "https://www-tribute.vercel.app/",
     // The paragraph sits next to the photo after it (desktop only).
     textBesideNext: true,
@@ -117,7 +120,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/www-tribute/1.png",
+            src: "/projects/www-tribute/1.webp",
             alt: "Hands on a laptop showing a tunnel of old web pages with the year 2012",
             ratio: 0.665,
             mw: 268,
@@ -130,7 +133,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/www-tribute/2.png",
+            src: "/projects/www-tribute/2.webp",
             alt: "Laptop on a concrete floor showing a Windows XP style desktop",
             ratio: 1.09,
             mw: 268,
@@ -144,6 +147,7 @@ const LIST: Project[] = [
   },
   {
     slug: "typeface",
+    name: "Typeface",
     link: "https://typeface-one.vercel.app/",
     title: "I created an interactive face & body tracking website.",
     kind: "ASSIGNMENT 2026",
@@ -152,7 +156,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/typeface/1.jpg",
+            src: "/projects/typeface/1.webp",
             alt: "Woman with glasses using the Glyph Mirror website on her phone",
             ratio: 0.667,
             mw: 254,
@@ -162,7 +166,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/typeface/2.jpg",
+            src: "/projects/typeface/2.webp",
             alt: "Person holding a phone up to the camera showing the Word Body screen",
             ratio: 1.5,
             mw: 402,
@@ -176,6 +180,7 @@ const LIST: Project[] = [
   },
   {
     slug: "studio-woensel-west",
+    name: "Studio Woensel West",
     link: "https://vanabbemuseum.nl/nl/zien-en-doen/tentoonstellingen/plug--play-studio-woensel-west",
     linkLabel: "read more at the Van Abbemuseum",
     textBesideNext: true,
@@ -186,7 +191,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/studio-woensel-west/1.jpg",
+            src: "/projects/studio-woensel-west/1.webp",
             alt: "A visitor looking up past Shoco, a small cracked clay figure on a white shelf",
             ratio: 0.994,
             mw: 277,
@@ -199,7 +204,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/studio-woensel-west/2.jpg",
+            src: "/projects/studio-woensel-west/2.webp",
             alt: "Two visitors looking at the Studio Woensel West wall of nostalgic photos at the Van Abbe Museum",
             ratio: 1.05,
             mw: 310,
@@ -212,7 +217,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/studio-woensel-west/3.jpg",
+            src: "/projects/studio-woensel-west/3.webp",
             alt: "Coralie presenting at the installation opening while the group applauds",
             ratio: 1.3,
             mw: 269,
@@ -223,6 +228,7 @@ const LIST: Project[] = [
   },
   {
     slug: "aruba",
+    name: "Aruba",
     title: "I created an immersive experience to raise awareness about overtourism.",
     kind: "ASSIGNMENT 2026",
     tags: ["immersive experience design", "video & audio editing"],
@@ -230,7 +236,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/aruba/1.jpg",
+            src: "/projects/aruba/1.webp",
             alt: "Gallery wall with a projected grid of twelve archive clips of Aruba",
             ratio: 1.429,
             mw: 382,
@@ -243,7 +249,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/aruba/installation.mp4",
+            src: "/projects/aruba/installation-1280.mp4",
             alt: "The installation video: twelve tiles of footage showing how tourism changed Aruba",
             ratio: 1.78,
             mw: 316,
@@ -258,6 +264,7 @@ const LIST: Project[] = [
   },
   {
     slug: "vanderlande",
+    name: "Vanderlande",
     title: "I created an interactive trend report application for Vanderlande.",
     kind: "ASSIGNMENT 2025",
     tags: ["UI/UIX design", "frontend development (flutter)"],
@@ -265,7 +272,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/vanderlande/1.jpg",
+            src: "/projects/vanderlande/1.webp",
             alt: "Man tapping the Robotics chapter of the trend report on a tablet",
             ratio: 1.5,
             mw: 282,
@@ -275,7 +282,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/vanderlande/2.jpg",
+            src: "/projects/vanderlande/2.webp",
             alt: "Woman reading the Sustainability chapter of the trend report on a tablet",
             ratio: 1.5,
             mw: 282,
@@ -289,6 +296,7 @@ const LIST: Project[] = [
   },
   {
     slug: "proxy",
+    name: "Proxy",
     title: "I created a t-shirt design for a school club’s introduction week.",
     kind: "PERSONAL PROJECT 2025",
     tags: ["graphic design"],
@@ -296,7 +304,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/proxy/1.jpg",
+            src: "/projects/proxy/1.webp",
             alt: "Roller skater in a skate bowl wearing the white Proxy shirt, back print visible",
             ratio: 0.667,
             mw: 308,
@@ -307,13 +315,13 @@ const LIST: Project[] = [
         gap: 29,
         media: [
           {
-            src: "/projects/proxy/2.jpg",
+            src: "/projects/proxy/2.webp",
             alt: "Man in the white Proxy shirt with the purple front logo",
             ratio: 0.667,
             mw: 143,
           },
           {
-            src: "/projects/proxy/3.jpg",
+            src: "/projects/proxy/3.webp",
             alt: "Back of the white shirt with the purple PROXY introweek print",
             ratio: 0.667,
             mw: 143,
@@ -323,7 +331,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/proxy/4.jpg",
+            src: "/projects/proxy/4.webp",
             alt: "Woman in a lift wearing the lime green Proxy shirt",
             ratio: 1.5,
             mw: 402,
@@ -337,6 +345,7 @@ const LIST: Project[] = [
   },
   {
     slug: "toteki",
+    name: "Toteki",
     title: "I created an e-mail newsletter for an advertising company.",
     kind: "PERSONAL PROJECT 2026",
     tags: ["graphic design"],
@@ -344,7 +353,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/toteki/1.jpg",
+            src: "/projects/toteki/1.webp",
             alt: "Laptop on a desk showing the Be Seen billboard newsletter",
             ratio: 1.5,
             mw: 402,
@@ -357,7 +366,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/toteki/2.jpg",
+            src: "/projects/toteki/2.webp",
             alt: "Woman reading the billboard availability email in Outlook on a laptop",
             ratio: 0.7,
             mw: 258,
@@ -368,6 +377,7 @@ const LIST: Project[] = [
   },
   {
     slug: "brose",
+    name: "Brosé",
     link: "https://brose-next.vercel.app/",
     title: "I rebranded rosé, into a drink marketed towards Gen-Z men.",
     kind: "ASSIGNMENT 2026",
@@ -376,7 +386,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/brose/1.jpg",
+            src: "/projects/brose/1.webp",
             alt: "Red Start the Knight poster pasted on a brick wall",
             ratio: 1.429,
             mw: 402,
@@ -386,7 +396,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/brose/2.jpg",
+            src: "/projects/brose/2.webp",
             alt: "The King of the World poster at a bus stop",
             ratio: 1.429,
             mw: 260,
@@ -410,13 +420,13 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/brose/3.jpg",
+            src: "/projects/brose/3.webp",
             alt: "Man on a blue sofa viewing the Brosé website on his phone",
             ratio: 1.503,
             mw: 201,
           },
           {
-            src: "/projects/brose/4.jpg",
+            src: "/projects/brose/4.webp",
             alt: "Man holding up his phone showing the Brosé bottle page",
             ratio: 1.503,
             mw: 201,
@@ -430,6 +440,7 @@ const LIST: Project[] = [
   },
   {
     slug: "bob-marley",
+    name: "Bob Marley",
     title: "I created a tribute website for the artist Bob Marley.",
     kind: "ASSIGNMENT 2024",
     tags: ["UI/UIX design"],
@@ -437,7 +448,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/bob-marley/1.png",
+            src: "/projects/bob-marley/1.webp",
             alt: "Hands typing on a laptop among plants, the screen showing the Legacy page",
             ratio: 1.5,
             mw: 376,
@@ -447,7 +458,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/bob-marley/2.jpg",
+            src: "/projects/bob-marley/2.webp",
             alt: "Man in a cap browsing the Stand Up page of the tribute site on a laptop",
             ratio: 1.5,
             mw: 296,
@@ -461,6 +472,7 @@ const LIST: Project[] = [
   },
   {
     slug: "loes",
+    name: "Loes",
     title: "I created a personalized font for a UI/UX designer.",
     kind: "ASSIGNMENT 2026",
     tags: ["branding", "graphic design"],
@@ -468,7 +480,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/loes/1.png",
+            src: "/projects/loes/1.webp",
             alt: "Laptop on a pink sofa with Loes Smeets set in the patch font",
             ratio: 0.92,
             mw: 295,
@@ -478,7 +490,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/loes/2.jpg",
+            src: "/projects/loes/2.webp",
             alt: "The full patch-style alphabet over strands of hair",
             ratio: 1.306,
             mw: 295,
@@ -492,6 +504,7 @@ const LIST: Project[] = [
   },
   {
     slug: "boroughs",
+    name: "Boroughs",
     title: "I created an application, to make it easier to create and share wishlists.",
     kind: "ASSIGNMENT 2025",
     tags: ["UI/UIX design", "frontend development (flutter)", "advertisement design"],
@@ -499,7 +512,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/boroughs/1.jpg",
+            src: "/projects/boroughs/1.webp",
             alt: "Hands holding a phone showing the Lists screen of the Boroughs app",
             ratio: 0.667,
             mw: 268,
@@ -509,7 +522,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/boroughs/2.jpg",
+            src: "/projects/boroughs/2.webp",
             alt: "Woman looking at a Boroughs poster on a rusted orange wall",
             ratio: 1.5,
             mw: 308,
@@ -522,7 +535,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/boroughs/3.jpg",
+            src: "/projects/boroughs/3.webp",
             alt: "Shopping bags, a wallet and a phone showing a Summer wishlist",
             ratio: 0.667,
             mw: 269,
@@ -535,7 +548,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/boroughs/promo.mp4",
+            src: "/projects/boroughs/promo-1280.mp4",
             alt: "Stop-motion promotional video for the Boroughs app",
             ratio: 1.778,
             mw: 402,
@@ -547,6 +560,7 @@ const LIST: Project[] = [
   },
   {
     slug: "hey-you",
+    name: "Hey You",
     title: "I created an application, to spread awareness on sharing personal information online.",
     kind: "ASSIGNMENT 2025",
     tags: ["UI/UIX design", "Figma high-fidelity prototyping", "advertisement design"],
@@ -554,7 +568,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/hey-you/1.jpg",
+            src: "/projects/hey-you/1.webp",
             alt: "Phone glowing in the dark showing a map of nearby crushes",
             ratio: 1.5,
             mw: 402,
@@ -564,7 +578,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/hey-you/2.jpg",
+            src: "/projects/hey-you/2.webp",
             alt: "Finger tapping the pink Hey You splash screen on a phone",
             ratio: 1.5,
             mw: 309,
@@ -577,7 +591,7 @@ const LIST: Project[] = [
       {
         media: [
           {
-            src: "/projects/hey-you/3.jpg",
+            src: "/projects/hey-you/3.webp",
             alt: "Blurred passer-by in front of a Hey You poster on a graffiti wall",
             ratio: 1.429,
             mw: 402,

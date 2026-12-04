@@ -1,32 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { GRAIN } from "./objects";
 
 // three.js needs the browser (WebGL, window), so the 3D part is only loaded on
-// the client. The nav still renders on the server straight away.
+// the client.
 const LandingCanvas = dynamic(() => import("./LandingCanvas"), { ssr: false });
-
-const linkClass =
-  "underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
 
 export default function Landing() {
   return (
     <main className="relative h-dvh w-full">
       <h1 className="sr-only">Coralie</h1>
 
-      <nav
-        aria-label="Main"
-        className="absolute right-6 top-[calc(env(safe-area-inset-top,0px)+16px)] z-10 flex gap-[18px] text-sm tracking-[-0.01em]"
-      >
-        <Link href="/projects" className={linkClass}>
-          projects
-        </Link>
-        <Link href="/about" className={linkClass}>
-          this is me
-        </Link>
-      </nav>
 
       <LandingCanvas />
 

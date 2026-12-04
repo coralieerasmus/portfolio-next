@@ -58,24 +58,36 @@
 
 /* Fonts (loaded in app/layout.tsx):
    font-sans  = Alte Haas Grotesk, the main text font (the default everywhere)
-   font-title = NerSans, for titles */
+   font-title = NerSans, for titles
+   font-pixel = Silkscreen, the pixel font of the Snake game */
 @theme inline {
   --font-sans: var(--font-alte), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-title: var(--font-nersans), var(--font-alte), sans-serif;
+  --font-pixel: var(--font-silkscreen), ui-monospace, monospace;
 }
 
 html,
 body {
   min-height: 100%;
+  /* No sideways scrolling: nothing can push the page wider than the screen,
+     and a sideways swipe on a trackpad no longer slides to the previous page. */
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+/* Each page's background colour. The fixed header uses it too, so it
+   blends into the page. Pages change it with :root{--page-bg:...}. */
+:root {
+  --page-bg: var(--color-lime);
 }
 
 body {
-  background: var(--color-lime);
+  background: var(--page-bg);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 
 /* The about page is white, including when you over-scroll on a phone. */
-body:has([data-page="about"]) {
-  background: #fff;
+:root:has([data-page="about"]) {
+  --page-bg: #fff;
 }

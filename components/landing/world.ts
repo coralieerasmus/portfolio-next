@@ -40,6 +40,7 @@ export type World = {
   pressedHref: string | null; // href of the object under the cursor when pressed
   navigate: ((href: string) => void) | null; // opens a page (set up in LandingCanvas)
   hoverLabel: string | null; // project name of the object under the cursor (for the hover tag)
+  hoverId: string | null; // id of the clickable object under the cursor (the others fade back)
   introDone: boolean; // set once you first grab, so the opening layout is skipped
   bodies: Body[];
   colliders: BoxCollider[]; // solid boxes (the keychain) nothing can pass through
@@ -68,6 +69,7 @@ export function createWorld(): World {
     pressedHref: null,
     navigate: null,
     hoverLabel: null,
+    hoverId: null,
     introDone: false,
     bodies: [],
     colliders: [],

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
@@ -159,6 +160,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   // The project after this one in projects.ts (wraps round to the first).
   const next = PROJECTS[(PROJECTS.findIndex((p) => p.slug === slug) + 1) % PROJECTS.length];
+  // Its first picture, for the square thumbnail in the "Next project" bar.
+  const nextCover = next.blocks
+    .flatMap((b) => ("media" in b ? b.media : []))
+    .find((m) => !m.type || m.type === "image");
 
   const { rows, tail } = toRows(project.blocks, project.textBesideNext);
   const [hero, ...rest] = rows;
@@ -180,7 +185,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       }`}
       style={at(1, heroIsTall ? 7 : 12, row)}
     >
-      <h1 className="reveal-text max-w-[300px] text-[14px] font-bold leading-[1.2] tracking-[-0.015em] md:max-w-[16ch] md:text-[clamp(40px,4.6vw,80px)] md:leading-[0.98] md:tracking-[-0.04em]">
+      <h1 className="reveal-text max-w-[300px] text-[14px] font-bold leading-[1.2] tracking-[-0.015em] md:max-w-[18ch] md:text-[clamp(32px,3.2vw,56px)] md:font-normal md:leading-[1.05] md:tracking-[-0.03em]">
         <Words text={project.title} />
       </h1>
       <div className={`mt-4 md:shrink-0 md:text-[14px] md:leading-[1.5] ${heroIsTall ? "md:mt-10" : "md:mt-0 md:pb-2 md:text-right"}`}>
@@ -200,7 +205,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             target="_blank"
             rel="noopener noreferrer"
             data-cursor="visit"
-            className="mt-6 inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-lime px-4 py-1.5 text-[12px] transition-transform hover:-rotate-2 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:mt-5 md:text-[14px]"
+            className="mt-6 inline-flex items-center gap-1.5 bg-lime px-4 py-1.5 text-[12px] transition-transform hover:-rotate-2 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:mt-5 md:text-[14px]"
           >
             {project.linkLabel ?? "visit the website"}
             <span aria-hidden="true">↗</span>
@@ -352,19 +357,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#f7f7f7] text-black">
       {/* Page background (also shows when you over-scroll). */}
-      <style>{"body{background:#f7f7f7}"}</style>
-
-      <nav
-        aria-label="Main"
-        className="absolute right-6 top-[calc(env(safe-area-inset-top,0px)+16px)] z-10 flex gap-[18px] text-sm tracking-[-0.01em]"
-      >
-        <Link href="/projects" className="underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black">
-          projects
-        </Link>
-        <Link href="/about" className="underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black">
-          this is me
-        </Link>
-      </nav>
+      <style>{":root{--page-bg:#f7f7f7}"}</style>
 
       <main className="flex flex-col items-center pt-[70px] md:grid md:grid-cols-12 md:items-start md:gap-x-6 md:px-8 md:pt-20">
         {items.sort((a, b) => a.at - b.at).map((item) => item.node)}
@@ -374,23 +367,38 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <Link
         href={`/projects/${next.slug}`}
         data-cursor="next"
-        className="group mx-6 mt-16 flex items-end justify-between gap-6 border-y border-black py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:mx-8 md:mt-48 md:py-10"
+        className="group mx-6 mt-16 flex items-center justify-between gap-6 border-y border-black py-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:mx-8 md:mt-32 md:py-7"
       >
-        <span className="min-w-0">
-          <span className="block text-[11px] uppercase tracking-[-0.01em] md:text-[14px]">next project</span>
-          <span className="mt-2 block text-[22px] font-bold leading-[1.05] tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:translate-x-3 md:mt-3 md:text-[clamp(40px,5vw,88px)] md:leading-[0.98] md:tracking-[-0.04em]">
+        <span className="flex min-w-0 items-center gap-4 md:gap-6">
+          {/* Square picture of the next project (its first image) */}
+          {nextCover && (
+            <span className="relative block size-16 shrink-0 overflow-hidden bg-black/[0.06] md:size-28">
+              <Image
+                src={nextCover.src}
+                alt=""
+                fill
+                sizes="(min-width: 768px) 224px, 128px"
+                quality={90}
+                className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-110"
+              />
+            </span>
+          )}
+          <span className="min-w-0">
+          <span className="block text-[11px] uppercase tracking-[0.01em] md:text-[12px]">Next project</span>
+          <span className="mt-2 block max-w-[32ch] text-[18px] leading-[1.15] tracking-[-0.02em] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:translate-x-3 md:text-[clamp(22px,1.9vw,32px)]">
             {next.title}
           </span>
+          </span>
         </span>
-        <span
-          aria-hidden="true"
-          className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-black bg-lime text-[22px] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:-rotate-45 md:size-20 md:text-[34px]"
-        >
-          →
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center bg-lime md:size-14">
+          {/* Drawn arrow (a text "→" sits low in the font, so it never looked centred) */}
+          <svg viewBox="0 0 24 24" className="size-5 transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:-rotate-45 md:size-6" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M4 12h15M13 6l6 6-6 6" />
+          </svg>
         </span>
       </Link>
 
-      <ProjectFooter className="mt-16 md:mt-24" />
+      <ProjectFooter />
       <ScrollReveal progress />
     </div>
   );

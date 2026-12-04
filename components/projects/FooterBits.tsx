@@ -152,6 +152,33 @@ export function LocalTimes() {
   );
 }
 
+// A small live clock for one place (the footer labels): "15:05" with a
+// blinking colon and a little sun or moon.
+export function Clock({ zone }: { zone: string }) {
+  const [now, setNow] = useState<Date | null>(null); // only known in the browser
+
+  useEffect(() => {
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 10_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const t = now ? timeIn(zone, now) : { h: "--", m: "--" };
+  const hour = Number(t.h);
+  const day = now ? hour >= 7 && hour < 19 : true;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <style>{CLOCK_CSS}</style>
+      <time suppressHydrationWarning className="tabular-nums">
+        {t.h}
+        <span className="clock-colon">:</span>
+        {t.m}
+      </time>
+      <SkyIcon day={day} />
+    </span>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Copy email
 

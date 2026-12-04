@@ -2,18 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { Inter_Tight } from "next/font/google";
 import Image from "next/image";
-import Link from "next/link";
 import Ticker from "./Ticker";
-import { BackToTop, CopyEmail, FooterReveal, LocalTimes } from "./FooterBits";
+import { Clock, CopyEmail } from "./FooterBits";
 import { PROJECTS } from "@/content/projects";
 
-// The blue footer used on every page (about + all project pages), styled
-// like an index page: small labels between thin lines, and big grotesk text.
-// Top to bottom: back arrow + back-to-top gumball, contact, fields of work
-// (a huge draggable line with little project pictures in between), local
-// time, and credits + disclaimer side by side.
-// On desktop the footer sits still behind the page and gets uncovered as
-// you scroll down (see FooterReveal in FooterBits.tsx).
+// The end of every page (about + all project pages):
+// 1. Fields of work: one big line that keeps sliding past (draggable), with
+//    little project pictures in between.
+// 2. The blue footer: a huge "(Let's Talk)" that opens an email, and under it
+//    a row of small labels: contact, local times, typefaces and the
+//    disclaimer. The big line is the point; the rest stays quiet.
 
 const FIELDS = [
   "UI/UX Design",
@@ -22,24 +20,23 @@ const FIELDS = [
   "Creative Direction",
   "Prototyping",
   "Custom Product Design",
-  "Marketing Graphics",
+  "Motion Graphics",
   "Immersive Experience Design",
   "Visual and Brand Identity",
 ];
-// How many little project pictures follow each field (same order as FIELDS).
-const THUMBS_AFTER = [3, 0, 2, 1, 0, 2, 3, 1, 2];
-const TICKER_SECONDS = 70; // time for one full loop at normal speed (higher = slower)
+const TICKER_SECONDS = 80; // time for one full loop at normal speed (higher = slower)
 
 const EMAIL = "coralierasmus@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/coralieerasmus/";
+const LINKEDIN_HANDLE = "@coralieerasmus";
 
-// Credits, shown on every page. Each group gets an arrow heading, then one
-// line per item: name (by). Add a new group or item here when something
-// needs crediting, e.g. { title: "Stickers", items: [{ name: "Gecko", by: "Artist" }] }.
+// Credits, shown on every page: one line per item, name (by). Add a new
+// group or item here when something needs crediting, e.g.
+// { title: "3D models", items: [{ name: "Gumball Machine", by: "raydrips" }] }.
 export type CreditGroup = { title: string; items: { name: string; by?: string }[] };
 const DEFAULT_CREDITS: CreditGroup[] = [
   {
-    title: "Typefaces in use",
+    title: "Typefaces",
     items: [
       { name: "NerSans", by: "Garisman Studio" },
       { name: "Alte Haas Grotesk", by: "Yann Le Coroller" },
@@ -51,7 +48,7 @@ const DISCLAIMER =
   "All texts and images are the exclusive copyright of Coralie Erasmus, unless credited otherwise. Content on this website may not be reproduced or redistributed without permission.";
 
 // One picture per project (the first one that exists in /public), for the
-// little thumbnails between the fields of work.
+// little pictures between the fields of work.
 const THUMBS = PROJECTS.flatMap((p) => {
   for (const b of p.blocks) {
     if (!("media" in b)) continue;
@@ -62,131 +59,116 @@ const THUMBS = PROJECTS.flatMap((p) => {
   return [];
 });
 
-// Thin font for the big text (Alte Haas only comes in regular and bold,
-// which felt too heavy at this size). Next.js downloads it automatically.
+// Thin font for the big lines (Alte Haas only comes in regular and bold).
 const light = Inter_Tight({ subsets: ["latin"], weight: ["300"], display: "swap" });
 
-// Styles
-const line = "border-t border-black";
-const label = `${line} px-3.5 py-1.5 text-[11px] font-normal md:px-8 md:py-2 md:text-[13px]`;
-const colLabel = "px-3.5 py-1.5 text-[11px] font-normal md:px-8 md:py-2 md:text-[13px]";
-const big = `${light.className} leading-[0.98] tracking-[-0.035em]`;
-const hover =
-  "transition-colors duration-300 hover:text-pink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black";
-const small = "font-serif text-[10px] leading-[1.25] md:text-[14px]"; // the little print, like the inspo
+// Styles for the small labels row.
+const labelHead = "font-bold";
+const smallLink =
+  "underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black";
 
 type Props = {
   credits?: CreditGroup[];
-  className?: string; // extra classes, e.g. space above the footer
+  className?: string; // extra classes for the fields-of-work band
 };
 
-export default function ProjectFooter({ credits = DEFAULT_CREDITS, className = "mt-16 md:mt-48" }: Props) {
-  let thumb = 0; // runs through THUMBS so every field gets different pictures
-
+export default function ProjectFooter({ credits = DEFAULT_CREDITS, className = "" }: Props) {
   return (
-    <FooterReveal className={className}>
-      <div className="bg-sky pb-[env(safe-area-inset-bottom,0px)] text-black">
-        {/* Back home (left) and back to top (right) */}
-        <div className="flex items-center justify-between px-3.5 py-3 md:px-8 md:py-4">
-          <Link
-            href="/"
-            aria-label="Back to the home page"
-            className="group inline-block w-[54px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:w-[72px]"
+    <>
+      {/* 1. Fields of work: centred in its own white band (same space above and below). */}
+      <section aria-label="Fields of work" className={`py-16 md:py-28 ${className}`}>
+        <Ticker seconds={TICKER_SECONDS} draggable className="py-2">
+          <p
+            className={`${light.className} flex items-center whitespace-nowrap text-[clamp(36px,5.2vw,88px)] leading-none tracking-[-0.035em]`}
           >
-            <svg
-              viewBox="0 0 54 14"
-              aria-hidden="true"
-              className="block h-auto w-full transition-transform duration-300 ease-out group-hover:-translate-x-2 motion-reduce:transition-none"
-            >
-              <path d="M53 7H2M8 1L2 7l6 6" fill="none" stroke="currentColor" strokeWidth="1.4" />
-            </svg>
-          </Link>
-          <BackToTop />
-        </div>
-
-        {/* Contact: the email huge (click = copy), LinkedIn and "let's talk" underneath */}
-        <h2 className={label}>Contact</h2>
-        <div className={`${line} px-3.5 pb-3 pt-2 md:px-8 md:pb-5 md:pt-3`}>
-          <CopyEmail
-            email={EMAIL}
-            className={`${big} ${hover} block whitespace-nowrap text-left text-[clamp(24px,6.4vw,112px)]`}
-          />
-          <div className={`${big} grid grid-cols-2 text-[clamp(24px,6.4vw,112px)]`}>
-            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={`${hover} justify-self-start`}>
-              LinkedIn
-            </a>
-            <a href={`mailto:${EMAIL}`} data-cursor="say hi" className={`${hover} justify-self-start`}>
-              <span className="opacity-50">(</span>Let&apos;s talk<span className="opacity-50">)</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Fields of work: one huge line with little pictures, keeps sliding, draggable */}
-        <h2 className={label}>Fields of work</h2>
-        <Ticker seconds={TICKER_SECONDS} draggable className={`${line} py-2 md:py-4`}>
-          <p className={`${big} flex items-center whitespace-nowrap pr-[0.35em] text-[clamp(40px,6.4vw,112px)]`}>
             {FIELDS.map((f, i) => {
-              const count = THUMBS.length ? THUMBS_AFTER[i % THUMBS_AFTER.length] : 0;
-              const pics = Array.from({ length: count }, () => THUMBS[thumb++ % THUMBS.length]);
+              const src = THUMBS.length ? THUMBS[i % THUMBS.length] : null;
               return (
                 <span key={f} className="flex items-center">
-                  {f}
-                  {i < FIELDS.length - 1 ? "," : "."}
-                  {pics.length > 0 && (
-                    <span className="ml-[0.25em] flex gap-[0.08em]" aria-hidden="true">
-                      {pics.map((src, j) => (
-                        <Image
-                          key={`${src}-${j}`}
-                          src={src}
-                          alt=""
-                          width={96}
-                          height={96}
-                          draggable={false}
-                          className="size-[0.62em] object-cover"
-                        />
-                      ))}
-                    </span>
+                  <span>{f}</span>
+                  {src && (
+                    <Image
+                      src={src}
+                      alt=""
+                      aria-hidden="true"
+                      width={160}
+                      height={160}
+                      draggable={false}
+                      className="mx-[0.35em] size-[1.05em] rounded-[22%] object-cover"
+                    />
                   )}
-                  <span className="w-[0.3em]" />
                 </span>
               );
             })}
           </p>
         </Ticker>
+      </section>
 
-        {/* Live local time */}
-        <h2 className={label}>Local time</h2>
-        <div className={`${line} ${light.className} tracking-[-0.035em]`}>
-          <LocalTimes />
-        </div>
+      {/* 2. The blue footer */}
+      <footer>
+        <div className="bg-sky pb-[env(safe-area-inset-bottom,0px)] text-black">
+          <a
+            href={`mailto:${EMAIL}`}
+            data-cursor="say hi"
+            className={`${light.className} block whitespace-nowrap px-4 pt-10 text-[21vw] leading-[0.95] tracking-[-0.045em] transition-colors duration-300 hover:text-pink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:px-8 md:pt-14 md:text-[22.4vw]`}
+          >
+            (Let&apos;s Talk)
+          </a>
 
-        {/* Credits + disclaimer, side by side */}
-        <div className={`grid grid-cols-2 ${line}`}>
-          <h2 className={colLabel}>Credits</h2>
-          <h2 className={colLabel}>Disclaimer</h2>
-        </div>
-        <div className={`grid grid-cols-2 ${line} pb-10 pt-3 md:pb-14 md:pt-4 ${small}`}>
-          <div className="flex flex-col gap-3 px-3.5 md:px-8">
-            {credits.map((group) => (
-              <div key={group.title}>
-                <p>
-                  <span aria-hidden="true">→ </span>
-                  {group.title}
-                </p>
-                <ul>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 px-4 pb-10 pt-12 text-[11px] leading-[1.45] md:grid-cols-[1fr_1fr_1.3fr_1.7fr] md:gap-x-8 md:px-8 md:pb-12 md:pt-20 md:text-[12px]">
+            <dl className="space-y-3">
+              <div>
+                <dt className={labelHead}>Email</dt>
+                <dd>
+                  <CopyEmail email={EMAIL} className={`${smallLink} text-left`} />
+                </dd>
+              </div>
+              <div>
+                <dt className={labelHead}>LinkedIn</dt>
+                <dd>
+                  <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={smallLink}>
+                    {LINKEDIN_HANDLE}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+
+            <dl className="space-y-3">
+              <div>
+                <dt className={labelHead}>Eindhoven</dt>
+                <dd>
+                  <Clock zone="Europe/Amsterdam" />
+                </dd>
+              </div>
+              <div>
+                <dt className={labelHead}>Aruba</dt>
+                <dd>
+                  <Clock zone="America/Aruba" />
+                </dd>
+              </div>
+            </dl>
+
+            <div className="space-y-3">
+              {credits.map((group) => (
+                <dl key={group.title}>
+                  <dt className={labelHead}>{group.title}</dt>
                   {group.items.map((item) => (
-                    <li key={item.name}>
+                    <dd key={item.name}>
                       {item.name}
                       {item.by && <span> ({item.by})</span>}
-                    </li>
+                    </dd>
                   ))}
-                </ul>
-              </div>
-            ))}
+                </dl>
+              ))}
+            </div>
+
+            <div className="col-span-2 md:col-span-1">
+              <p className="max-w-[48ch]">{DISCLAIMER}</p>
+              <p className="mt-3">©{new Date().getFullYear()} Coralie Erasmus</p>
+            </div>
           </div>
-          <p className="max-w-[46ch] px-3.5 md:px-8">{DISCLAIMER}</p>
         </div>
-      </div>
-    </FooterReveal>
+      </footer>
+    </>
   );
 }

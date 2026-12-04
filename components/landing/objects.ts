@@ -169,12 +169,12 @@ export const OBJECTS: ObjectConfig[] = [
   },
   // --- 2D pictures -------------------------------------------------------
   {
-    id: "person", image: "/images/person.png", size: 0.45, rot: [0, 0, 0], spin: 0,
+    id: "person", image: "/images/person.webp", size: 0.45, rot: [0, 0, 0], spin: 0,
     orbit: { radius: 1, height: 0.0, speed: 1, phase: 3.14, tilt: 0.05 },
     href: "/projects/boroughs", label: "Boroughs",
   },
   {
-    id: "hair", image: "/images/hair.png", size: 0.3, rot: [0, 0, 0.08], spin: 0,
+    id: "hair", image: "/images/hair.webp", size: 0.3, rot: [0, 0, 0.08], spin: 0,
     orbit: { radius: 1.05, height: 0.25, speed: 1, phase: 0.00, tilt: -0.06 },
     href: "/projects/bob-marley", label: "Bob Marley",
   },
@@ -192,7 +192,7 @@ export const OBJECTS: ObjectConfig[] = [
   },
   {
     // "Run Error" pop-up window
-    id: "error", image: "/images/error.png", size: 0.36, rot: [0, 0, 0.06], spin: 0,
+    id: "error", image: "/images/error.webp", size: 0.36, rot: [0, 0, 0.06], spin: 0,
     orbit: { radius: 1.03, height: 0.1, speed: 1, phase: 4.49, tilt: -0.06 },
     href: "/projects/proxy", label: "Proxy",
   },
@@ -258,6 +258,15 @@ export const PHYSICS = {
   maxSpin: 3,
 
   pointerSmoothing: 12, // lower = objects trail the cursor more softly
+};
+
+// Hovering a clickable object: it grows a little and the others fade back
+// and shrink, so it's clear you can pick it.
+export const HOVER = {
+  fade: 0.3, // how see-through the other objects get (0 = gone, 1 = no change)
+  shrink: 0.14, // how much smaller the others get (0.14 = 14% smaller)
+  grow: 0.1, // how much bigger the hovered one gets
+  speed: 8, // how quickly it changes (higher = snappier)
 };
 
 // Clicking objects (each object's href says where it goes).
