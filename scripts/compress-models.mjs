@@ -20,12 +20,18 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer
 // (as a share of the model's size). Smaller error = closer to the original.
 const MODELS = {
   cork: { ratio: 0.15, error: 0.002 },
-  keychain: { ratio: 0.5, error: 0.0005 }, // the necklace is big on screen: keep it detailed
+  // The necklace is shiny chrome and big on screen: any change to its shape or
+  // surface directions shows up as crumpled, shard-like reflections (very
+  // visible on phones). So it's not simplified, and it's stored at high precision.
+  keychain: null,
   artifact: { ratio: 0.35, error: 0.001 },
   raptor: { ratio: 0.3, error: 0.001 },
   eyeball: { ratio: 0.25, error: 0.001 },
   sunscreen: null, // already light: only compress
 };
+
+// Extra precision for the chrome necklace (bits per value; higher = smoother).
+const PRECISE = { keychain: { quantizePosition: 16, quantizeNormal: 16, quantizeTexcoord: 16 } };
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO()
@@ -39,9 +45,10 @@ for (const [name, s] of Object.entries(MODELS)) {
   const src = existsSync(shrunk) ? shrunk : `models-original/${name}.glb`;
   const out = `public/models/${name}.glb`;
   const doc = await io.read(src);
-  const steps = [dedup(), prune(), weld()];
+  // weld merges identical vertices; skipped for the necklace to keep its normals exactly as they were
+  const steps = PRECISE[name] ? [dedup(), prune()] : [dedup(), prune(), weld()];
   if (s) steps.push(simplify({ simplifier: MeshoptSimplifier, ratio: s.ratio, error: s.error }));
-  steps.push(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
+  steps.push(meshopt({ encoder: MeshoptEncoder, level: "medium", ...(PRECISE[name] ?? {}) }));
   await doc.transform(...steps);
   await io.write(out, doc);
   const before = statSync(`models-original/${name}.glb`).size;
