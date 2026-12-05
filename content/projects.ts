@@ -63,6 +63,44 @@ const PLACEHOLDER_CREDITS =
 
 const LIST: Project[] = [
   {
+    slug: "calungz",
+    name: "Fabio Calungz",
+    link: "https://calungz.horusvision.nl/",
+    // The paragraph sits next to the photo after it (desktop only).
+    textBesideNext: true,
+    title: "I created a portfolio website for film student Fabio Calungz.",
+    kind: "CLIENT PROJECT 2026",
+    tags: ["UI/UX design", "frontend coding"],
+    blocks: [
+      {
+        media: [
+          {
+            src: "/projects/calungz/1.webp",
+            alt: "Someone in a blue hoodie at a laptop at night, showing the Fabio Calungz website with a pink and purple film still",
+            ratio: 0.7,
+            mw: 268,
+          },
+        ],
+      },
+      {
+        text: "Fabio isn't just a filmmaker, he's a multifaceted creative. This website brings all of his work together in one place: his films, but also his photography, his music and his art.",
+      },
+      {
+        media: [
+          {
+            src: "/projects/calungz/2.webp",
+            alt: "Hands typing on a laptop showing the works page: a grid of film stills next to a numbered list of films",
+            ratio: 1.5,
+            mw: 268,
+          },
+        ],
+      },
+      {
+        text: "I designed and coded the website together with another designer and developer.",
+      },
+    ],
+  },
+  {
     slug: "super-local",
     name: "Super Local",
     link: "https://superlocal.discount/",
