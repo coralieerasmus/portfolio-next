@@ -216,6 +216,62 @@ export function CopyEmail({ email, className = "" }: { email: string; className?
 }
 
 // ---------------------------------------------------------------------------
+// The big "(Let's Talk)" in the footer.
+// It opens an email to Coralie, but a lot of computers have no email app set
+// up, and then clicking a mailto link does nothing at all. So it also copies
+// the email address and shows a sticker saying so: it always does something.
+
+export function LetsTalk({ email, className = "" }: { email: string; className?: string }) {
+  const [copied, setCopied] = useState(0); // changes on every click, so the sticker pops again
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const showSticker = () => {
+    setCopied((c) => c + 1);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(0), 2600);
+  };
+
+  const onClick = () => {
+    // No preventDefault: the mail app still opens if there is one.
+    // Copy straight away, in the click itself (opening the mail app can take
+    // the focus away from the page, and then the newer clipboard API refuses).
+    let ok = false;
+    try {
+      const t = document.createElement("textarea");
+      t.value = email;
+      t.setAttribute("readonly", "");
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      ok = document.execCommand("copy");
+      t.remove();
+    } catch {
+      ok = false;
+    }
+    if (ok) return showSticker();
+    navigator.clipboard?.writeText(email).then(showSticker).catch(() => {});
+  };
+
+  return (
+    <a href={`mailto:${email}`} onClick={onClick} data-cursor="say hi" className={`relative ${className}`}>
+      (Let&apos;s Talk)
+      {copied > 0 && (
+        <span
+          key={copied}
+          role="status"
+          className="absolute right-[6vw] top-[1vw] rotate-[6deg] animate-pop whitespace-nowrap rounded-full border-2 border-black bg-sunny px-4 py-1.5 text-[14px] leading-none tracking-normal text-black md:px-5 md:py-2 md:text-[18px]"
+        >
+          email copied! {email}
+        </span>
+      )}
+    </a>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Back to top gumball
 
 const ROLL_MS = 900;

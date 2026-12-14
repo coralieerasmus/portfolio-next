@@ -3,13 +3,14 @@ import path from "node:path";
 import { Inter_Tight } from "next/font/google";
 import Image from "next/image";
 import Ticker from "./Ticker";
-import { Clock, CopyEmail } from "./FooterBits";
+import { Clock, CopyEmail, LetsTalk } from "./FooterBits";
 import { PROJECTS } from "@/content/projects";
 
 // The end of every page (about + all project pages):
 // 1. Fields of work: one big line that keeps sliding past (draggable), with
 //    little project pictures in between.
-// 2. The blue footer: a huge "(Let's Talk)" that opens an email, and under it
+// 2. The blue footer: a huge "(Let's Talk)" that opens an email (and copies
+//    the address, for computers without an email app), and under it
 //    a row of small labels: contact, local times, typefaces and the
 //    disclaimer. The big line is the point; the rest stays quiet.
 
@@ -107,13 +108,11 @@ export default function ProjectFooter({ credits = DEFAULT_CREDITS, className = "
       {/* 2. The blue footer */}
       <footer>
         <div className="bg-sky pb-[env(safe-area-inset-bottom,0px)] text-black">
-          <a
-            href={`mailto:${EMAIL}`}
-            data-cursor="say hi"
+          {/* Opens an email and copies the address (see LetsTalk in FooterBits) */}
+          <LetsTalk
+            email={EMAIL}
             className={`${light.className} block whitespace-nowrap px-4 pt-10 text-[21vw] leading-[0.95] tracking-[-0.045em] transition-colors duration-300 hover:text-pink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black md:px-8 md:pt-14 md:text-[22.4vw]`}
-          >
-            (Let&apos;s Talk)
-          </a>
+          />
 
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 px-4 pb-10 pt-12 text-[11px] leading-[1.45] md:grid-cols-[1fr_1fr_1.3fr_1.7fr] md:gap-x-8 md:px-8 md:pb-12 md:pt-20 md:text-[12px]">
             <dl className="space-y-3">
